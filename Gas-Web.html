@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gas Mediator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .card h2 {
+            color: #2575fc;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card h2 i {
+            color: #6a11cb;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e1e5ee;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: #2575fc;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 117, 252, 0.1);
+        }
+        
+        button {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(37, 117, 252, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(37, 117, 252, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .result-card h2 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .result-label {
+            font-weight: 500;
+        }
+        
+        .result-value {
+            font-weight: 700;
+        }
+        
+        .summary-card {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .summary-card h2 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .history-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .history-item {
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8f9fa;
+            margin-bottom: 15px;
+            border-left: 4px solid #2575fc;
+        }
+        
+        .history-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .history-name {
+            font-weight: 700;
+            color: #2575fc;
+        }
+        
+        .history-otp {
+            font-weight: 700;
+            color: #6a11cb;
+        }
+        
+        .history-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .history-detail {
+            font-size: 0.9rem;
+        }
+        
+        .history-detail span {
+            font-weight: 600;
+        }
+        
+        .empty-history {
+            text-align: center;
+            padding: 20px;
+            color: #888;
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .secondary-btn {
+            background: linear-gradient(135deg, #8e9eab 0%, #eef2f3 100%);
+            color: #555;
+        }
+        
+        .danger-btn {
+            background: linear-gradient(135deg, #ff5858 0%, #f09819 100%);
+        }
+        
+        .success-btn {
+            background: linear-gradient(135deg, #0ba360 0%, #3cba92 100%);
+        }
+        
+        .info-btn {
+            background: linear-gradient(135deg, #00c6fb 0%, #005bea 100%);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+        
+        /* Print styles */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-report, #print-report * {
+                visibility: visible;
+            }
+            #print-report {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 0;
+                margin: 0;
+                background: white;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+        
+        /* Report Styles - Optimized for one page */
+        .report-container {
+            width: 100%;
+            min-height: 100vh;
+            padding: 20px;
+            background: white;
+        }
+        
+        .report-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #2575fc;
+        }
+        
+        .report-title {
+            color: #2575fc;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .report-subtitle {
+            color: #6a11cb;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .report-date {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .report-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .report-summary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .report-summary h3 {
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .summary-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .summary-label {
+            font-weight: 500;
+        }
+        
+        .summary-value {
+            font-weight: 700;
+            font-size: 16px;
+        }
+        
+        .report-transactions {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .report-transactions h3 {
+            margin-bottom: 15px;
+            font-size: 18px;
+            color: #2575fc;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .transactions-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        
+        .transactions-table th {
+            background-color: #2575fc;
+            color: white;
+            padding: 10px;
+            text-align: left;
+        }
+        
+        .transactions-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #e1e5ee;
+        }
+        
+        .transactions-table tr:nth-child(even) {
+            background-color: #f1f5fd;
+        }
+        
+        .transactions-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .report-footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e1e5ee;
+            color: #888;
+            font-size: 12px;
+        }
+        
+        .profit-highlight {
+            background: linear-gradient(135deg, #0ba360 0%, #3cba92 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .profit-amount {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .profit-label {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .date-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        
+        .date-selector select {
+            flex: 1;
+        }
+        
+        .date-display {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2575fc;
+            background: #f1f5fd;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .daily-summary {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .daily-summary-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .daily-summary-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .daily-summary-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #2575fc;
+        }
+        
+        .view-history-btn {
+            background: linear-gradient(135deg, #8e2de2 0%, #4a00e0 100%);
+            margin-bottom: 15px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .card, .result-card, .summary-card, .history-card {
+                padding: 20px;
+            }
+            
+            header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .card h2, .result-card h2, .summary-card h2 {
+                font-size: 1.2rem;
+            }
+            
+            .report-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .transactions-table {
+                font-size: 10px;
+            }
+            
+            .transactions-table th, 
+            .transactions-table td {
+                padding: 6px 8px;
+            }
+            
+            .daily-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const GasMediatorApp = () => {
+            // Constants
+            const GAS_PRICE = 870;
+            const SERVICE_CHARGE = 30;
+            const TOTAL_PER_CYLINDER = GAS_PRICE + SERVICE_CHARGE;
+            
+            // State
+            const [consumerName, setConsumerName] = useState('');
+            const [amountPaid, setAmountPaid] = useState('');
+            const [otp, setOtp] = useState('');
+            const [transactions, setTransactions] = useState([]);
+            const [showResults, setShowResults] = useState(false);
+            const [showReport, setShowReport] = useState(false);
+            const [viewHistory, setViewHistory] = useState(false);
+            const [selectedDate, setSelectedDate] = useState('');
+            const [availableDates, setAvailableDates] = useState([]);
+            
+            // Refs
+            const reportRef = useRef();
+            
+            // Calculate values
+            const amountPaidNum = parseFloat(amountPaid) || 0;
+            const changeAmount = amountPaidNum > TOTAL_PER_CYLINDER ? amountPaidNum - TOTAL_PER_CYLINDER : 0;
+            const amountToGasCompany = GAS_PRICE;
+            const profit = SERVICE_CHARGE;
+            
+            // Get current date in YYYY-MM-DD format
+            const getCurrentDate = () => {
+                return new Date().toISOString().split('T')[0];
+            };
+            
+            // Format date for display
+            const formatDate = (dateString) => {
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                return new Date(dateString).toLocaleDateString(undefined, options);
+            };
+            
+            // Get transactions for selected date
+            const getTransactionsForDate = (date) => {
+                const allTransactions = JSON.parse(localStorage.getItem('gasMediatorTransactions') || '{}');
+                return allTransactions[date] || [];
+            };
+            
+            // Get all available dates with transactions
+            const getAvailableDates = () => {
+                const allTransactions = JSON.parse(localStorage.getItem('gasMediatorTransactions') || '{}');
+                return Object.keys(allTransactions).sort().reverse();
+            };
+            
+            // Calculate totals for current transactions
+            const totalMoneyFromConsumers = transactions.reduce((sum, transaction) => sum + transaction.amountPaid, 0);
+            const totalProfit = transactions.length * SERVICE_CHARGE;
+            const totalToGasCompany = transactions.length * GAS_PRICE;
+            const totalChangeGiven = transactions.reduce((sum, transaction) => sum + transaction.changeAmount, 0);
+            
+            // Load transactions for current date on component mount
+            useEffect(() => {
+                const currentDate = getCurrentDate();
+                setSelectedDate(currentDate);
+                
+                // Load transactions for current date
+                const dateTransactions = getTransactionsForDate(currentDate);
+                setTransactions(dateTransactions);
+                
+                // Load available dates
+                const dates = getAvailableDates();
+                setAvailableDates(dates);
+            }, []);
+            
+            // Save transactions to localStorage whenever transactions change
+            useEffect(() => {
+                if (selectedDate) {
+                    const allTransactions = JSON.parse(localStorage.getItem('gasMediatorTransactions') || '{}');
+                    allTransactions[selectedDate] = transactions;
+                    localStorage.setItem('gasMediatorTransactions', JSON.stringify(allTransactions));
+                    
+                    // Update available dates
+                    const dates = getAvailableDates();
+                    setAvailableDates(dates);
+                }
+            }, [transactions, selectedDate]);
+            
+            // Handle date change
+            const handleDateChange = (date) => {
+                setSelectedDate(date);
+                const dateTransactions = getTransactionsForDate(date);
+                setTransactions(dateTransactions);
+                setViewHistory(true);
+            };
+            
+            // Handle form submission
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                
+                if (!consumerName || !amountPaid || !otp) {
+                    alert('Please fill in all fields');
+                    return;
+                }
+                
+                if (amountPaidNum < TOTAL_PER_CYLINDER) {
+                    alert(`Amount paid must be at least ${TOTAL_PER_CYLINDER} Rs`);
+                    return;
+                }
+                
+                const newTransaction = {
+                    id: Date.now(),
+                    consumerName,
+                    amountPaid: amountPaidNum,
+                    otp,
+                    changeAmount,
+                    timestamp: new Date().toLocaleString()
+                };
+                
+                setTransactions([newTransaction, ...transactions]);
+                setShowResults(true);
+                
+                // Reset form
+                setConsumerName('');
+                setAmountPaid('');
+                setOtp('');
+            };
+            
+            // Handle reset
+            const handleReset = () => {
+                setConsumerName('');
+                setAmountPaid('');
+                setOtp('');
+                setShowResults(false);
+            };
+            
+            // Handle clear history for current date
+            const handleClearHistory = () => {
+                if (window.confirm('Are you sure you want to clear all transactions for ' + formatDate(selectedDate) + '?')) {
+                    setTransactions([]);
+                }
+            };
+            
+            // Generate and download PDF report
+            const generatePDF = () => {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('p', 'mm', 'a4');
+                
+                // Capture the report element
+                const reportElement = document.getElementById('print-report');
+                
+                // Use html2canvas to capture the report as an image
+                html2canvas(reportElement, {
+                    scale: 2, // Higher quality
+                    useCORS: true,
+                    logging: false
+                }).then(canvas => {
+                    const imgData = canvas.toDataURL('image/jpeg', 1.0);
+                    
+                    // Calculate dimensions to fit the page
+                    const imgWidth = 210; // A4 width in mm
+                    const pageHeight = 295; // A4 height in mm
+                    const imgHeight = canvas.height * imgWidth / canvas.width;
+                    
+                    // Add the image to PDF
+                    doc.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight);
+                    
+                    // If content is longer than one page, add a new page
+                    if (imgHeight > pageHeight) {
+                        doc.addPage();
+                        doc.addImage(imgData, 'JPEG', 0, -(pageHeight), imgWidth, imgHeight);
+                    }
+                    
+                    // Save the PDF
+                    doc.save(`GasMediator_Report_${selectedDate}.pdf`);
+                });
+            };
+            
+            // Print report
+            const printReport = () => {
+                setShowReport(true);
+                setTimeout(() => {
+                    window.print();
+                    // Reset after a short delay to ensure printing has started
+                    setTimeout(() => setShowReport(false), 500);
+                }, 500);
+            };
+
+            return (
+                <div className="container">
+                    <header className="no-print">
+                        <h1><i className="fas fa-fire"></i> Gas Mediator</h1>
+                        <p>Your trusted gas service intermediary</p>
+                    </header>
+                    
+                    <div className="card no-print">
+                        <h2><i className="fas fa-gas-pump"></i> Enter Transaction Details</h2>
+                        <form onSubmit={handleSubmit}>
+                            <div className="form-group">
+                                <label htmlFor="consumerName">Consumer Name</label>
+                                <input
+                                    type="text"
+                                    id="consumerName"
+                                    value={consumerName}
+                                    onChange={(e) => setConsumerName(e.target.value)}
+                                    placeholder="Enter consumer name"
+                                    required
+                                />
+                            </div>
+                            
+                            <div className="form-group">
+                                <label htmlFor="amountPaid">Amount Paid (Rs)</label>
+                                <input
+                                    type="number"
+                                    id="amountPaid"
+                                    value={amountPaid}
+                                    onChange={(e) => setAmountPaid(e.target.value)}
+                                    placeholder="Enter amount paid"
+                                    min={TOTAL_PER_CYLINDER}
+                                    required
+                                />
+                            </div>
+                            
+                            <div className="form-group">
+                                <label htmlFor="otp">OTP</label>
+                                <input
+                                    type="text"
+                                    id="otp"
+                                    value={otp}
+                                    onChange={(e) => setOtp(e.target.value)}
+                                    placeholder="Enter OTP"
+                                    required
+                                />
+                            </div>
+                            
+                            <button type="submit">
+                                <i className="fas fa-calculator"></i> Calculate Transaction
+                            </button>
+                        </form>
+                    </div>
+                    
+                    {showResults && (
+                        <div className="result-card no-print">
+                            <h2><i className="fas fa-file-invoice-dollar"></i> Transaction Result</h2>
+                            <div className="result-item">
+                                <div className="result-label">Consumer Name:</div>
+                                <div className="result-value">{consumerName}</div>
+                            </div>
+                            <div className="result-item">
+                                <div className="result-label">OTP:</div>
+                                <div className="result-value">{otp}</div>
+                            </div>
+                            <div className="result-item">
+                                <div className="result-label">Amount Paid:</div>
+                                <div className="result-value">{amountPaidNum} Rs</div>
+                            </div>
+                            <div className="result-item">
+                                <div className="result-label">Change to Return:</div>
+                                <div className="result-value">{changeAmount} Rs</div>
+                            </div>
+                            <div className="result-item">
+                                <div className="result-label">To Gas Company:</div>
+                                <div className="result-value">{amountToGasCompany} Rs</div>
+                            </div>
+                            <div className="result-item">
+                                <div className="result-label">Your Profit:</div>
+                                <div className="result-value">{profit} Rs</div>
+                            </div>
+                            
+                            <div className="action-buttons">
+                                <button className="secondary-btn" onClick={handleReset}>
+                                    <i className="fas fa-redo"></i> New Transaction
+                                </button>
+                                <button onClick={() => setShowResults(false)}>
+                                    <i className="fas fa-times"></i> Close
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                    
+                    <div className="summary-card no-print">
+                        <h2><i className="fas fa-chart-line"></i> Business Summary - {formatDate(selectedDate)}</h2>
+                        
+                        <div className="daily-summary">
+                            <div className="daily-summary-item">
+                                <div className="daily-summary-label">Total Transactions</div>
+                                <div className="daily-summary-value">{transactions.length}</div>
+                            </div>
+                            <div className="daily-summary-item">
+                                <div className="daily-summary-label">Money from Consumers</div>
+                                <div className="daily-summary-value">{totalMoneyFromConsumers} Rs</div>
+                            </div>
+                            <div className="daily-summary-item">
+                                <div className="daily-summary-label">To Gas Company</div>
+                                <div className="daily-summary-value">{totalToGasCompany} Rs</div>
+                            </div>
+                            <div className="daily-summary-item">
+                                <div className="daily-summary-label">Total Profit</div>
+                                <div className="daily-summary-value">{totalProfit} Rs</div>
+                            </div>
+                        </div>
+                        
+                        <div className="date-selector">
+                            <select 
+                                value={selectedDate} 
+                                onChange={(e) => handleDateChange(e.target.value)}
+                            >
+                                {availableDates.map(date => (
+                                    <option key={date} value={date}>
+                                        {formatDate(date)}
+                                    </option>
+                                ))}
+                            </select>
+                            <button 
+                                className="info-btn" 
+                                onClick={() => setViewHistory(!viewHistory)}
+                            >
+                                <i className="fas fa-history"></i> {viewHistory ? 'Hide' : 'View'} History
+                            </button>
+                        </div>
+                        
+                        {transactions.length > 0 && (
+                            <div className="action-buttons">
+                                <button className="success-btn" onClick={generatePDF}>
+                                    <i className="fas fa-file-pdf"></i> Export PDF
+                                </button>
+                                <button className="secondary-btn" onClick={printReport}>
+                                    <i className="fas fa-print"></i> Print Report
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                    
+                    {viewHistory && (
+                        <div className="history-card no-print">
+                            <h2><i className="fas fa-history"></i> Transaction History - {formatDate(selectedDate)}</h2>
+                            
+                            {transactions.length === 0 ? (
+                                <div className="empty-history">
+                                    <i className="fas fa-receipt" style={{fontSize: '3rem', marginBottom: '15px', opacity: 0.5}}></i>
+                                    <p>No transactions for {formatDate(selectedDate)}</p>
+                                </div>
+                            ) : (
+                                <>
+                                    {transactions.map(transaction => (
+                                        <div key={transaction.id} className="history-item">
+                                            <div className="history-header">
+                                                <div className="history-name">{transaction.consumerName}</div>
+                                                <div className="history-otp">OTP: {transaction.otp}</div>
+                                            </div>
+                                            <div className="history-details">
+                                                <div className="history-detail">
+                                                    Paid: <span>{transaction.amountPaid} Rs</span>
+                                                </div>
+                                                <div className="history-detail">
+                                                    Change: <span>{transaction.changeAmount} Rs</span>
+                                                </div>
+                                                <div className="history-detail">
+                                                    To Gas Co: <span>{GAS_PRICE} Rs</span>
+                                                </div>
+                                                <div className="history-detail">
+                                                    Profit: <span>{SERVICE_CHARGE} Rs</span>
+                                                </div>
+                                            </div>
+                                            <div style={{fontSize: '0.8rem', color: '#888', marginTop: '10px'}}>
+                                                {transaction.timestamp}
+                                            </div>
+                                        </div>
+                                    ))}
+                                    
+                                    <div className="action-buttons">
+                                        <button className="danger-btn" onClick={handleClearHistory}>
+                                            <i className="fas fa-trash"></i> Clear Today's History
+                                        </button>
+                                    </div>
+                                </>
+                            )}
+                        </div>
+                    )}
+                    
+                    {/* Print Report Section - Optimized for one page */}
+                    {showReport && (
+                        <div id="print-report" ref={reportRef}>
+                            <div className="report-container">
+                                <div className="report-header">
+                                    <h1 className="report-title">Gas Mediator - Business Report</h1>
+                                    <p className="report-subtitle">Your trusted gas service intermediary</p>
+                                    <p className="report-date">Date: {formatDate(selectedDate)}</p>
+                                </div>
+                                
+                                <div className="profit-highlight">
+                                    <div className="profit-label">Total Profit</div>
+                                    <div className="profit-amount">{totalProfit} Rs</div>
+                                    <div>from {transactions.length} transactions</div>
+                                </div>
+                                
+                                <div className="report-grid">
+                                    <div className="report-summary">
+                                        <h3><i className="fas fa-chart-line"></i> Business Summary</h3>
+                                        <div className="summary-item">
+                                            <div className="summary-label">Total Transactions</div>
+                                            <div className="summary-value">{transactions.length}</div>
+                                        </div>
+                                        <div className="summary-item">
+                                            <div className="summary-label">Money from Consumers</div>
+                                            <div className="summary-value">{totalMoneyFromConsumers} Rs</div>
+                                        </div>
+                                        <div className="summary-item">
+                                            <div className="summary-label">To Gas Company</div>
+                                            <div className="summary-value">{totalToGasCompany} Rs</div>
+                                        </div>
+                                        <div className="summary-item">
+                                            <div className="summary-label">Total Change Given</div>
+                                            <div className="summary-value">{totalChangeGiven} Rs</div>
+                                        </div>
+                                        <div className="summary-item">
+                                            <div className="summary-label">Total Profit</div>
+                                            <div className="summary-value">{totalProfit} Rs</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="report-transactions">
+                                        <h3><i className="fas fa-receipt"></i> Recent Transactions</h3>
+                                        <table className="transactions-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Consumer</th>
+                                                    <th>OTP</th>
+                                                    <th>Paid</th>
+                                                    <th>Change</th>
+                                                    <th>Time</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {transactions.slice(0, 10).map(transaction => (
+                                                    <tr key={transaction.id}>
+                                                        <td>{transaction.consumerName}</td>
+                                                        <td>{transaction.otp}</td>
+                                                        <td>{transaction.amountPaid} Rs</td>
+                                                        <td>{transaction.changeAmount} Rs</td>
+                                                        <td>{transaction.timestamp.split(',')[1]}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                        {transactions.length > 10 && (
+                                            <p style={{textAlign: 'center', marginTop: '10px', fontSize: '12px', color: '#666'}}>
+                                                ... and {transactions.length - 10} more transactions
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                                
+                                <div className="report-footer">
+                                    <p>Gas Mediator App - Your trusted gas service intermediary</p>
+                                    <p>Gas Price: {GAS_PRICE} Rs | Service Charge: {SERVICE_CHARGE} Rs | Total per Cylinder: {TOTAL_PER_CYLINDER} Rs</p>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                    
+                    <footer className="no-print">
+                        <p>Gas Mediator App &copy; {new Date().getFullYear()}</p>
+                        <p>Gas Price: {GAS_PRICE} Rs | Service Charge: {SERVICE_CHARGE} Rs</p>
+                    </footer>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<GasMediatorApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>
